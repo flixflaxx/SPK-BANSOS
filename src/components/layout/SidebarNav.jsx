@@ -15,6 +15,9 @@ export function SidebarNav({
   isCollapsed = false,
   onToggleCollapse,
 }) {
+  // Di mode mobile drawer (isOpen = true), sidebar WAJIB tampil expanded agar semua label & submenu terbaca jelas
+  const effectiveCollapsed = isCollapsed && !isOpen
+
   // Manual accordion toggle state for expanded mode: groupId -> boolean
   const [manualToggles, setManualToggles] = useState({})
 
@@ -40,6 +43,19 @@ export function SidebarNav({
   // Popover state for collapsed rail mode: { group, top } | null
   const [flyoutMenu, setFlyoutMenu] = useState(null)
   const asideRef = useRef(null)
+
+  // Lock body scroll saat mobile drawer terbuka agar layar belakang tidak ikut bergeser
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    if (isOpen) {
+      document.body.classList.add('drawer-scroll-locked')
+    } else {
+      document.body.classList.remove('drawer-scroll-locked')
+    }
+    return () => {
+      document.body.classList.remove('drawer-scroll-locked')
+    }
+  }, [isOpen])
 
   // Keyboard escape listener
   useEffect(() => {
@@ -76,7 +92,7 @@ export function SidebarNav({
       return
     }
 
-    if (isCollapsed) {
+    if (effectiveCollapsed) {
       const rect = e.currentTarget.getBoundingClientRect()
       if (flyoutMenu?.group.id === group.id) {
         setFlyoutMenu(null)
@@ -92,7 +108,7 @@ export function SidebarNav({
   }
 
   function handleMouseEnterGroup(group, e) {
-    if (!isCollapsed || group.single) return
+    if (!effectiveCollapsed || group.single) return
     const rect = e.currentTarget.getBoundingClientRect()
     setFlyoutMenu({
       group,
@@ -122,8 +138,8 @@ export function SidebarNav({
       {/* Main Sidebar Element */}
       <aside
         ref={asideRef}
-        className={`fintech-sidebar sidebar-container sidebar-aside-desktop ${
-          !isCollapsed ? 'expanded' : ''
+        className={`fintech-sidebar app-sidebar sidebar-container sidebar-aside-desktop ${
+          !effectiveCollapsed ? 'expanded' : ''
         } ${isOpen ? 'drawer-open' : ''}`}
         aria-label="Navigasi Utama"
       >
@@ -139,7 +155,7 @@ export function SidebarNav({
 
           <div
             className="fintech-brand-meta"
-            style={{ display: isCollapsed ? 'none' : 'flex' }}
+            style={{ display: effectiveCollapsed ? 'none' : 'flex' }}
           >
             <h2 className="fintech-brand-title">Bansos Bulak Amah</h2>
             <span className="fintech-brand-sub">Metode SAW • v0.1.0</span>
@@ -155,11 +171,16 @@ export function SidebarNav({
               style={{
                 display: 'none',
                 marginLeft: 'auto',
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--fintech-text-secondary)',
+                background: '#F4F6F5',
+                border: '1px solid var(--fintech-border)',
+                borderRadius: '10px',
+                color: 'var(--fintech-text-primary)',
                 cursor: 'pointer',
-                padding: '6px',
+                width: '34px',
+                height: '34px',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
               }}
             >
               <X size={18} />
@@ -182,12 +203,12 @@ export function SidebarNav({
                   onClick={(e) => handleGroupClick(group, e)}
                   onMouseEnter={(e) => handleMouseEnterGroup(group, e)}
                   title={group.title}
-                  aria-expanded={!isCollapsed && !group.single ? isOpenAccordion : undefined}
+                  aria-expanded={!effectiveCollapsed && !group.single ? isOpenAccordion : undefined}
                 >
                   {isGroupActive && <div className="fintech-nav-active-bar" />}
                   <GroupIcon size={19} style={{ flexShrink: 0 }} />
 
-                  {!isCollapsed && (
+                  {!effectiveCollapsed && (
                     <>
                       <span className="fintech-nav-label" style={{ flex: 1, textAlign: 'left' }}>
                         {group.title}
@@ -206,23 +227,24 @@ export function SidebarNav({
                   )}
 
                   {/* Tooltip in collapsed mode */}
-                  {isCollapsed && (
+                  {effectiveCollapsed && (
                     <div className="fintech-tooltip">
                       {group.title}
                     </div>
                   )}
                 </button>
 
-                {/* Expanded Accordion Submenu (Desktop Expanded & Mobile) */}
-                {!isCollapsed && !group.single && isOpenAccordion && (
+                {/* Expanded Accordion Submenu (Desktop Expanded & Mobile Drawer) */}
+                {!effectiveCollapsed && !group.single && isOpenAccordion && (
                   <div
+                    className="fintech-submenu-list"
                     style={{
-                      paddingLeft: '32px',
+                      paddingLeft: '28px',
                       paddingTop: '4px',
                       paddingBottom: '4px',
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: '2px',
+                      gap: '3px',
                     }}
                   >
                     {group.items.map((subItem) => {
@@ -233,24 +255,25 @@ export function SidebarNav({
                           key={subItem.id}
                           type="button"
                           onClick={() => handleItemClick(subItem.id)}
+                          className="fintech-submenu-btn"
                           style={{
                             display: 'flex',
                             alignItems: 'center',
                             gap: '8px',
-                            padding: '7px 10px',
-                            borderRadius: '8px',
+                            padding: '9px 12px',
+                            borderRadius: '10px',
                             border: 'none',
                             background: isSubActive ? 'var(--fintech-soft-green)' : 'transparent',
                             color: isSubActive ? 'var(--fintech-primary)' : 'var(--fintech-text-secondary)',
                             fontWeight: isSubActive ? 700 : 500,
-                            fontSize: '12.5px',
+                            fontSize: '13px',
                             cursor: 'pointer',
                             textAlign: 'left',
                             transition: 'all 0.15s ease',
                             width: '100%',
                           }}
                         >
-                          <SubIcon size={14} />
+                          <SubIcon size={15} style={{ flexShrink: 0 }} />
                           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {subItem.label}
                           </span>
@@ -264,18 +287,18 @@ export function SidebarNav({
           })}
         </nav>
 
-        {/* Sidebar Footer with Collapse Rail Toggle */}
-        <div className="fintech-sidebar-footer">
+        {/* Sidebar Footer with Collapse Rail Toggle (Desktop Only) */}
+        <div className="fintech-sidebar-footer desktop-only-footer">
           {onToggleCollapse && (
             <button
               type="button"
               onClick={onToggleCollapse}
-              title={isCollapsed ? 'Perbesar Sidebar' : 'Kecilkan ke Nav Rail'}
-              aria-label={isCollapsed ? 'Perbesar Sidebar' : 'Kecilkan ke Nav Rail'}
+              title={effectiveCollapsed ? 'Perbesar Sidebar' : 'Kecilkan ke Nav Rail'}
+              aria-label={effectiveCollapsed ? 'Perbesar Sidebar' : 'Kecilkan ke Nav Rail'}
               className="fintech-collapse-btn desktop-collapse-toggle"
             >
-              {isCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
-              {!isCollapsed && (
+              {effectiveCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+              {!effectiveCollapsed && (
                 <span style={{ marginLeft: '10px', fontSize: '12px', fontWeight: 600 }}>
                   Kecilkan Menu
                 </span>
@@ -286,7 +309,7 @@ export function SidebarNav({
       </aside>
 
       {/* Flyout Submenu Popover on Rail Mode */}
-      {isCollapsed && flyoutMenu && (
+      {effectiveCollapsed && flyoutMenu && (
         <div
           className="fintech-flyout-popover"
           style={{

@@ -1,7 +1,7 @@
 export function Panel({ title, subtitle, actions, children, style = {} }) {
   return (
     <div
-      className="fintech-card clay-card"
+      className="fintech-card clay-card app-panel-card"
       style={{
         padding: '24px 26px',
         marginBottom: '26px',
@@ -14,7 +14,7 @@ export function Panel({ title, subtitle, actions, children, style = {} }) {
     >
       {(title || actions) && (
         <div
-          className="fintech-card-header"
+          className="fintech-card-header app-panel-header"
           style={{
             marginBottom: '20px',
             display: 'flex',
@@ -24,7 +24,7 @@ export function Panel({ title, subtitle, actions, children, style = {} }) {
             gap: '12px',
           }}
         >
-          <div>
+          <div style={{ minWidth: 0, flex: '1 1 200px' }}>
             {title && (
               <h3
                 className="fintech-card-title"
@@ -55,7 +55,7 @@ export function Panel({ title, subtitle, actions, children, style = {} }) {
             )}
           </div>
           {actions && (
-            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <div className="app-panel-actions" style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
               {actions}
             </div>
           )}

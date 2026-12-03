@@ -10,7 +10,7 @@ export function Toast({ toast, onDismiss }) {
     <div
       role="status"
       aria-live="polite"
-      className={isError ? 'clay-card' : 'clay-card-dark'}
+      className={`app-toast ${isError ? 'clay-card' : 'clay-card-dark'}`}
       style={{
         position: 'fixed',
         bottom: '28px',

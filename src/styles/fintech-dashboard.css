@@ -1104,6 +1104,22 @@ html, body {
 /* ========================================================
    RESPONSIVE DESIGN (TABLET & MOBILE)
    ======================================================== */
+.mobile-table-scroll-hint {
+  display: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fintech-text-secondary);
+  margin-bottom: 6px;
+}
+
+body.drawer-scroll-locked {
+  overflow: hidden !important;
+  touch-action: none;
+}
+
 @media (max-width: 1200px) {
   .fintech-kpi-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -1111,6 +1127,15 @@ html, body {
 
   .fintech-analytics-grid {
     grid-template-columns: 1fr;
+  }
+
+  .topbar-period-name {
+    max-width: 190px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+    vertical-align: bottom;
   }
 }
 
@@ -1120,13 +1145,16 @@ html, body {
     gap: 0;
     height: 100vh;
     height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
   }
 
   .fintech-app-surface {
     border-radius: 0;
     border: none;
-    height: 100%;
-    min-height: 100vh;
+    flex: 1;
+    min-height: 0;
+    height: auto;
   }
 
   .fintech-sidebar {
@@ -1134,53 +1162,404 @@ html, body {
     top: 0 !important;
     left: 0 !important;
     bottom: 0 !important;
+    width: min(286px, 84vw) !important;
+    max-width: 84vw !important;
     height: 100vh !important;
+    height: 100dvh !important;
     z-index: 1000 !important;
-    transform: translateX(-100%);
-    box-shadow: 14px 0 40px rgba(0, 0, 0, 0.15) !important;
+    transform: translateX(-105%);
+    box-shadow: 16px 0 42px rgba(9, 41, 31, 0.24) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
   }
 
   .fintech-sidebar.drawer-open {
     transform: translateX(0) !important;
   }
 
+  .fintech-sidebar .fintech-sidebar-header {
+    justify-content: flex-start !important;
+    padding: 0 16px !important;
+    height: 64px !important;
+    flex-shrink: 0;
+  }
+
+  .fintech-sidebar .fintech-nav-item {
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    height: 46px !important;
+  }
+
+  .fintech-sidebar .desktop-only-footer {
+    display: none !important;
+  }
+
   .fintech-topbar {
     padding: 0 16px;
-    height: 62px;
+    height: 60px;
+    gap: 10px;
+  }
+
+  .fintech-topbar-left {
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
   }
 
   .fintech-main-scroll {
-    padding: 20px 16px 36px;
+    padding: 18px 16px calc(36px + env(safe-area-inset-bottom, 0px));
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 959px) {
+  .topbar-period-badge {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .demo-banner {
+    padding: 5px 12px !important;
+    font-size: 11px !important;
+  }
+
+  .fintech-topbar {
+    padding: 0 12px !important;
+    height: 58px !important;
+  }
+
+  .fintech-topbar-brand,
+  .fintech-breadcrumb-sep {
+    display: none !important;
+  }
+
+  .fintech-breadcrumb {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .fintech-breadcrumb-view {
+    color: var(--fintech-text-primary);
+    font-weight: 800;
+    font-size: 14.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+  }
+
+  .fintech-topbar-right {
+    gap: 8px !important;
+  }
+
+  .fintech-search-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0 !important;
+    justify-content: center;
+    border-radius: 50%;
+  }
+
+  .fintech-search-btn span,
+  .fintech-kbd {
+    display: none !important;
+  }
+
+  .fintech-icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .fintech-main-scroll {
+    padding: 14px 12px calc(40px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Greeting & Page Header */
+  .fintech-greeting-section {
+    margin-bottom: 18px !important;
+    gap: 12px !important;
+  }
+
+  .fintech-greeting-title {
+    font-size: 19px !important;
+    line-height: 1.25 !important;
+  }
+
+  .fintech-greeting-sub {
+    font-size: 12.5px !important;
+    margin-top: 4px !important;
+  }
+
+  .fintech-primary-action-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 11px 16px;
+    font-size: 13px;
+  }
+
+  /* KPI Cards compact on mobile */
+  .fintech-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .fintech-kpi-card {
+    padding: 14px 14px;
+    min-height: auto;
+    border-radius: 14px;
+  }
+
+  .fintech-kpi-label {
+    font-size: 10.5px;
+  }
+
+  .fintech-kpi-icon-wrap {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .fintech-kpi-value-row {
+    margin-top: 10px;
+    gap: 6px;
+  }
+
+  .fintech-kpi-value {
+    font-size: 22px;
+  }
+
+  .fintech-kpi-badge {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+
+  .fintech-kpi-sub {
+    font-size: 11px;
+    margin-top: 4px;
+  }
+
+  /* Cards & Panels compact on mobile */
+  .fintech-analytics-grid {
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .fintech-card,
+  .app-panel-card {
+    padding: 16px 14px !important;
+    border-radius: 14px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .fintech-card-header,
+  .app-panel-header {
+    margin-bottom: 14px !important;
+    gap: 8px !important;
+  }
+
+  .fintech-card-title {
+    font-size: 15px !important;
+  }
+
+  .fintech-card-sub {
+    font-size: 12px !important;
+  }
+
+  .app-panel-actions {
+    width: 100%;
+  }
+
+  /* Donut chart sizing */
+  .fintech-donut-wrapper {
+    width: 170px;
+    height: 165px;
+    margin: 4px 0 12px;
+  }
+
+  .fintech-donut-number {
+    font-size: 24px;
+  }
+
+  /* Table mobile readability */
+  .mobile-table-scroll-hint {
+    display: flex;
+  }
+
+  .fintech-table th {
+    padding: 9px 10px !important;
+    font-size: 10.5px !important;
+  }
+
+  .fintech-table td {
+    padding: 10px 10px !important;
+    font-size: 12px !important;
+  }
+}
+
+@media (max-width: 639px) {
+  /* Profile chip compacts to avatar only */
+  .fintech-profile-chip {
+    padding: 2px !important;
+    border-radius: 50% !important;
+  }
+
+  .fintech-user-info {
+    display: none !important;
+  }
+
+  .fintech-user-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* Ranking rows stack cleanly on phones */
+  .fintech-ranking-row {
+    padding: 12px;
+  }
+
+  .fintech-ranking-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .fintech-ranking-left {
+    width: 100%;
+  }
+
+  .fintech-candidate-name {
+    white-space: normal;
+    line-height: 1.3;
+  }
+
+  .fintech-ranking-right {
+    width: 100%;
+    justify-content: space-between;
+    padding-left: 40px;
+    box-sizing: border-box;
+  }
+
+  /* Audit timeline rows stack cleanly on phones */
+  .fintech-audit-row {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .fintech-audit-left {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .fintech-audit-title {
+    flex-wrap: wrap;
+    font-size: 12px;
+    gap: 6px;
+    word-break: break-word;
+  }
+
+  .fintech-audit-right {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid var(--fintech-border);
+    gap: 8px;
+  }
+
+  /* Popups & Modals comfortable on small screens */
+  .fintech-alert-overlay {
+    padding: 10px !important;
+  }
+
+  .fintech-alert-popup {
+    padding: 18px 16px 16px !important;
+    border-radius: 20px !important;
+    max-height: 92dvh !important;
+  }
+
+  .fintech-alert-title {
+    font-size: 17px;
+  }
+
+  .fintech-alert-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 12px;
+  }
+
+  .fintech-alert-btn-cancel,
+  .fintech-alert-btn-confirm {
+    flex: 1 1 120px;
+    justify-content: center;
+    padding: 10px 14px;
+    min-height: 42px;
+  }
+
+  /* Toast full-width neat banner on mobile */
+  .app-toast {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+    max-width: none !important;
+    border-radius: 16px !important;
+    padding: 12px 14px !important;
+    font-size: 12.5px !important;
+  }
+
+  /* Official Letter Kop Surat stacks vertically on mobile */
+  .printable-report {
+    padding: 16px 14px !important;
+    border-radius: 16px !important;
+  }
+
+  .official-letter-header {
+    flex-direction: column !important;
+    text-align: center !important;
+    gap: 10px !important;
+  }
+
+  .official-letter-header h1 {
+    font-size: 14px !important;
+  }
+
+  .official-letter-header h2,
+  .official-letter-header h3 {
+    font-size: 12.5px !important;
+  }
+
+  .official-letter-header h4 {
+    font-size: 11.5px !important;
+  }
+}
+
+@media (max-width: 479px) {
+  /* Single-column KPI cards on narrow phones for crisp legibility */
   .fintech-kpi-grid {
     grid-template-columns: 1fr;
   }
 
-  .fintech-topbar-brand {
-    display: none;
+  .topbar-logout-text {
+    display: none !important;
   }
 
-  .fintech-breadcrumb-sep {
-    display: none;
+  .fintech-logout-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0 !important;
+    justify-content: center;
   }
 
-  .fintech-search-btn span {
-    display: none;
+  .fintech-topbar-right {
+    gap: 6px !important;
   }
+}
 
-  .fintech-kbd {
-    display: none;
-  }
-
-  .fintech-greeting-title {
-    font-size: 20px;
-  }
-
-  .fintech-greeting-sub {
-    font-size: 12.5px;
+@media (max-width: 379px) {
+  .topbar-notif-btn {
+    display: none !important;
   }
 }
 

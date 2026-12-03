@@ -1,6 +1,8 @@
 import { Menu, Search, Bell, LogOut } from 'lucide-react'
+import { ALL_NAV_ITEMS } from '../../app/navigation.js'
 
 export function Topbar({
+  activeView = 'dashboard',
   activePeriod,
   currentUser,
   onSearchClick,
@@ -10,6 +12,8 @@ export function Topbar({
   const initials = (currentUser?.displayName || 'U').slice(0, 2).toUpperCase()
   const userName = currentUser?.displayName?.split('(')[0]?.trim() || 'Pengguna'
   const userRole = currentUser?.role?.replace('_', ' ') || 'USER'
+  const currentNav = ALL_NAV_ITEMS.find((item) => item.id === activeView)
+  const activeViewLabel = currentNav?.label || 'Dashboard'
 
   return (
     <header className="fintech-topbar app-topbar">
@@ -32,13 +36,13 @@ export function Topbar({
             SPK Bansos Bulak Amah
           </span>
           <span className="fintech-breadcrumb-sep">/</span>
-          <span className="fintech-breadcrumb-view">Dashboard</span>
+          <span className="fintech-breadcrumb-view">{activeViewLabel}</span>
         </div>
 
         {/* Badge Periode Aktif */}
         <div className="fintech-period-pill topbar-period-badge">
           <span className="fintech-status-dot" aria-hidden="true" />
-          <span style={{ fontWeight: 700 }}>
+          <span className="topbar-period-name" style={{ fontWeight: 700 }}>
             {activePeriod?.name || 'Periode Aktif 2026-Q1'}
           </span>
           <span
@@ -62,9 +66,10 @@ export function Topbar({
           type="button"
           onClick={onSearchClick}
           title="Pencarian terpadu data warga, calon, dan audit"
+          aria-label="Pencarian data"
           className="fintech-search-btn"
         >
-          <Search size={15} style={{ color: 'var(--fintech-primary)' }} aria-hidden="true" />
+          <Search size={15} style={{ color: 'var(--fintech-primary)', flexShrink: 0 }} aria-hidden="true" />
           <span className="topbar-search-text">Cari data...</span>
           <span className="fintech-kbd">⌘K</span>
         </button>
@@ -72,7 +77,7 @@ export function Topbar({
         {/* Tombol Notifikasi */}
         <button
           type="button"
-          className="fintech-icon-btn"
+          className="fintech-icon-btn topbar-notif-btn"
           title="Notifikasi sistem SPK Bansos"
           aria-label="Notifikasi sistem"
         >
@@ -103,10 +108,11 @@ export function Topbar({
           type="button"
           onClick={onLogoutClick}
           title="Keluar dari sesi akun"
+          aria-label="Keluar dari sesi akun"
           className="fintech-logout-btn topbar-btn-logout"
         >
-          <LogOut size={14} />
-          <span>Keluar</span>
+          <LogOut size={14} style={{ flexShrink: 0 }} />
+          <span className="topbar-logout-text">Keluar</span>
         </button>
       </div>
     </header>

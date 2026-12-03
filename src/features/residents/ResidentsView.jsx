@@ -597,7 +597,7 @@ export function ResidentsView({
         title="Tambah Data Warga Baru"
         maxWidth="640px"
       >
-        <form onSubmit={handleCreate} style={{ padding: '24px 26px' }}>
+        <form onSubmit={handleCreate}>
           {formError && (
             <div
               className="clay-badge"
@@ -717,7 +717,7 @@ export function ResidentsView({
               border: '1px solid #E2EBE6',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
               <label
                 style={{
                   fontSize: '13px',
@@ -740,7 +740,7 @@ export function ResidentsView({
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
                 gap: '12px',
               }}
             >
@@ -1079,7 +1079,7 @@ export function ResidentsView({
                         />
                       </div>
 
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: '12px' }}>
                         <div className="fintech-alert-field">
                           <label htmlFor="edit-rtrw" className="fintech-alert-label">
                             RT / RW
@@ -1124,7 +1124,7 @@ export function ResidentsView({
                         />
                       </div>
 
-                      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '12px' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: '12px' }}>
                         <div className="fintech-alert-field">
                           <label htmlFor="edit-desil" className="fintech-alert-label">
                             Tingkat Desil DTKS

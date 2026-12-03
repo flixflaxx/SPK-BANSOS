@@ -755,31 +755,64 @@
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .login-page-wrapper {
-    padding: 12px;
+    padding: 10px;
+    align-items: flex-start;
+  }
+
+  .login-split-card {
+    border-radius: 20px;
+    margin: auto 0;
   }
 
   .login-branding-panel {
-    padding: 28px 20px 42px 20px;
+    padding: 24px 18px 40px 18px;
+  }
+
+  .login-branding-center {
+    padding: 12px 0;
   }
 
   .login-form-panel {
-    padding: 26px 18px 28px 18px;
+    padding: 22px 18px 26px 18px;
   }
 
   .login-emblem-badge {
-    width: 58px;
-    height: 58px;
-    border-radius: 18px;
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    margin-bottom: 12px;
   }
 
   .login-heading {
-    font-size: 20px;
+    font-size: 19px;
+  }
+
+  .login-subheading-branding {
+    font-size: 13px;
+  }
+
+  .login-description {
+    font-size: 12px;
   }
 
   .login-form-title {
-    font-size: 22px;
+    font-size: 21px;
+  }
+
+  .login-form-subtitle {
+    font-size: 12.5px;
+  }
+
+  .login-input {
+    font-size: 16px;
+    padding: 12px 14px;
+  }
+
+  .login-demo-chip {
+    padding: 6px 11px;
+    font-size: 11.5px;
   }
 }
 

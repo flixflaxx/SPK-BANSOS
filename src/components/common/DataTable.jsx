@@ -59,18 +59,22 @@ export function DataTable({
   }
 
   return (
-    <div className="table-responsive-container" style={{ overflowX: 'auto', width: '100%', WebkitOverflowScrolling: 'touch' }}>
-      <table
-        className="fintech-table"
-        style={{
-          width: '100%',
-          minWidth: '580px',
-          borderCollapse: 'separate',
-          borderSpacing: '0 4px',
-          fontSize: '13px',
-          textAlign: 'left',
-        }}
-      >
+    <div className="table-scroll-wrapper">
+      <div className="mobile-table-scroll-hint" aria-hidden="true">
+        <span>Geser tabel ke samping untuk melihat semua kolom →</span>
+      </div>
+      <div className="table-responsive-container" style={{ overflowX: 'auto', width: '100%', WebkitOverflowScrolling: 'touch' }}>
+        <table
+          className="fintech-table"
+          style={{
+            width: '100%',
+            minWidth: '580px',
+            borderCollapse: 'separate',
+            borderSpacing: '0 4px',
+            fontSize: '13px',
+            textAlign: 'left',
+          }}
+        >
         <thead>
           <tr>
             {columns.map((col, idx) => (
@@ -145,6 +149,7 @@ export function DataTable({
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   )
 }

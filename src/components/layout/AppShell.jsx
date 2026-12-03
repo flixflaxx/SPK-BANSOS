@@ -44,6 +44,7 @@ export function AppShell({
         />
         <div className="fintech-main-panel">
           <Topbar
+            activeView={activeView}
             activePeriod={activePeriod}
             currentUser={currentUser}
             onSearchClick={() => onViewChange('search')}

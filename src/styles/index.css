@@ -93,6 +93,7 @@ body {
   background-color: #eaf4ef !important;
   color: var(--color-text-main);
   line-height: 1.5;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -685,27 +686,40 @@ textarea:focus {
   }
 
   .modal-dialog {
-    max-height: 94vh !important;
-    border-radius: 22px !important;
+    max-height: 92dvh !important;
+    border-radius: 20px !important;
   }
 
   .modal-header {
-    padding: 14px 18px !important;
+    padding: 14px 16px !important;
   }
 
   .modal-body {
-    padding: 16px 18px !important;
+    padding: 14px 16px !important;
+    max-height: calc(92dvh - 60px) !important;
   }
 
   /* Tables horizontal scroll helper */
   .table-responsive-container {
-    border-radius: 16px;
+    border-radius: 12px;
     -webkit-overflow-scrolling: touch;
+  }
+
+  /* Prevent iOS Safari auto-zoom on form fields & improve touch comfort */
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  select,
+  textarea {
+    font-size: 15px !important;
   }
 
   /* Touch-friendly interactive elements */
   .clay-btn, .clay-btn-danger, .clay-btn-squishy {
-    min-height: 42px;
+    min-height: 40px;
   }
 }
 

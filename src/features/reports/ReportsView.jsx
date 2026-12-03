@@ -136,7 +136,7 @@ export function ReportsView({
             1. KOP SURAT RESMI KEMENSOS & PEMERINTAH DAERAH (OFFICIAL LETTERHEAD)
             ========================================================================= */}
         <div
-          className="official-letter-section"
+          className="official-letter-section official-letter-header"
           style={{
             display: 'flex',
             alignItems: 'center',

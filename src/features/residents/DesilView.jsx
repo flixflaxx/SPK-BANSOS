@@ -544,7 +544,7 @@ export function DesilView({ residents, onUpdateResidentDesil }) {
       {/* Panel Tabel Warga Terintegrasi Desil */}
       <Panel title="Daftar Warga & Integrasi Tingkat Desil DTKS">
         <div style={{ marginBottom: '20px', display: 'flex', gap: '14px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <div style={{ position: 'relative', flex: 1, minWidth: '260px', maxWidth: '440px' }}>
+          <div style={{ position: 'relative', flex: 1, minWidth: 'min(100%, 220px)', maxWidth: '440px' }}>
             <Search size={16} style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-green-700)' }} />
             <input
               type="text"
