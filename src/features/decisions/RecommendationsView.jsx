@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react'
-import { Award, ListOrdered, Clock, ArrowRight } from 'lucide-react'
+import { Award, ListOrdered, Clock } from 'lucide-react'
 import { PageHeader } from '../../components/common/PageHeader.jsx'
 import { Panel } from '../../components/common/Panel.jsx'
 import { StatusBadge } from '../../components/common/StatusBadge.jsx'
 import { deriveRecommendations } from '@shared/domain/decisions/recommendations.js'
 
-export function RecommendationsView({ calculationRun, activePeriod, residents, candidates, onNavigate }) {
+export function RecommendationsView({ calculationRun, activePeriod, residents, candidates }) {
   const containerRef = useRef(null)
 
   useEffect(() => {
@@ -51,18 +51,18 @@ export function RecommendationsView({ calculationRun, activePeriod, residents, c
         title="Rekomendasi Penerima Bansos"
         description="Hasil komputasi rekomendasi penerima. Sistem menetapkan status rekomendasi berdasarkan batas kuota dan verifikasi faktual."
         actions={
-          <button
-            type="button"
-            className="clay-btn"
-            onClick={() => onNavigate('decisions')}
+          <div
+            className="clay-badge"
             style={{
-              padding: '11px 22px',
-              fontSize: '13px',
+              backgroundColor: '#E8F5EF',
+              color: '#087A59',
+              padding: '8px 14px',
+              fontSize: '12px',
+              fontWeight: 700,
             }}
           >
-            <span>Lanjut ke Lembar Persetujuan</span>
-            <ArrowRight size={15} />
-          </button>
+            <span>Validasi &amp; Persetujuan dilakukan melalui akun Verifikator</span>
+          </div>
         }
       />
 

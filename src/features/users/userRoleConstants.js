@@ -1,55 +1,46 @@
 /**
  * userRoleConstants.js
- * Konfigurasi peran pengguna, hak akses, dan deskripsi tugas di SPK Bansos Bulak Amah.
+ * Konfigurasi peran pengguna, hak akses, dan pemisahan kewenangan ketat antara
+ * Admin (SUPER_ADMIN) dan Verifikator (VERIFIER) di SPK Bansos Bulak Amah.
  */
+
+export const ALLOWED_ROLES = ['SUPER_ADMIN', 'VERIFIER']
 
 export const ROLE_DEFINITIONS = [
   {
     role: 'SUPER_ADMIN',
     label: 'Super Admin',
-    description: 'Akses penuh seluruh modul, manajemen pengguna, persetujuan, dan konfigurasi',
+    description:
+      'Pengelolaan data warga, calon penerima, kriteria & bobot SAW, penilaian, kalkulasi SAW, laporan resmi, pengguna, audit, dan backup (tanpa hak verifikasi/validasi)',
     badgeColor: '#087A59',
     bgColor: '#E8F5EF',
     permissions: [
-      'all',
-      'user.manage',
-      'decision.approve',
-      'decision.reject',
+      'resident.manage',
+      'candidate.manage',
+      'assessment.input',
+      'saw.run',
       'criteria.edit',
+      'report.read',
+      'history.read',
+      'audit.read',
       'backup.trigger',
+      'user.manage',
     ],
-  },
-  {
-    role: 'OPERATOR',
-    label: 'Operator Data',
-    description: 'Manajemen data warga, calon penerima, input penilaian, dan run SAW',
-    badgeColor: '#0284C7',
-    bgColor: '#E0F2FE',
-    permissions: ['resident.manage', 'candidate.manage', 'assessment.input', 'saw.run'],
   },
   {
     role: 'VERIFIER',
     label: 'Verifikator',
-    description: 'Verifikasi faktual berkas warga dan calon penerima',
+    description:
+      'Khusus memverifikasi berkas/data calon penerima serta memvalidasi dan mengesahkan hasil rekomendasi bansos (tanpa akses fitur Admin)',
     badgeColor: '#16A34A',
     bgColor: '#DCFCE7',
-    permissions: ['verification.review', 'resident.read', 'candidate.read'],
-  },
-  {
-    role: 'APPROVER',
-    label: 'Kepala Desa / Penyetuju',
-    description: 'Persetujuan resmi keputusan akhir bantuan sosial dan kuota',
-    badgeColor: '#D97706',
-    bgColor: '#FEF3C7',
-    permissions: ['decision.approve', 'decision.reject', 'report.read'],
-  },
-  {
-    role: 'AUDITOR',
-    label: 'Auditor Independen',
-    description: 'Pengawasan jejak audit, transparansi, dan verifikasi kepatuhan',
-    badgeColor: '#9333EA',
-    bgColor: '#F3E8FF',
-    permissions: ['audit.read', 'report.read', 'history.read'],
+    permissions: [
+      'verification.review',
+      'decision.approve',
+      'decision.reject',
+      'resident.read',
+      'candidate.read',
+    ],
   },
 ]
 
@@ -59,28 +50,28 @@ export function getRoleMeta(role) {
     return {
       ...found,
       canManageUsers:
-        found.permissions.includes('all') ||
         found.permissions.includes('user.manage') ||
         found.role === 'SUPER_ADMIN' ||
         found.role === 'ADMIN',
     }
   }
   return {
-    role: role || 'OPERATOR',
-    label: role || 'Operator',
+    role: role || 'VERIFIER',
+    label: role === 'ADMIN' ? 'Super Admin' : 'Verifikator',
     description: 'Pengguna sistem terdaftar',
     badgeColor: '#475569',
     bgColor: '#F1F5F9',
-    permissions: ['resident.read'],
-    canManageUsers: false,
+    permissions: ['verification.review'],
+    canManageUsers: role === 'ADMIN',
   }
 }
 
 export function isUserAdmin(user) {
   if (!user) return false
-  if (user.role === 'SUPER_ADMIN' || user.role === 'ADMIN') return true
-  if (Array.isArray(user.permissions)) {
-    return user.permissions.includes('all') || user.permissions.includes('user.manage')
-  }
-  return false
+  return user.role === 'SUPER_ADMIN' || user.role === 'ADMIN'
+}
+
+export function isUserVerifier(user) {
+  if (!user) return false
+  return user.role === 'VERIFIER'
 }

@@ -13,7 +13,7 @@ import {
 import { DEMO_USERS } from '../../services/mockData.js'
 import './LoginView.css'
 
-export function LoginView({ onLoginSuccess }) {
+export function LoginView({ users = DEMO_USERS, onLoginSuccess }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -34,8 +34,9 @@ export function LoginView({ onLoginSuccess }) {
       return
     }
 
-    // Cari akun di daftar data dummy DEMO_USERS
-    const user = DEMO_USERS.find((u) => {
+    // Cari akun di daftar pengguna aktif (hanya Admin & Verifikator)
+    const userList = Array.isArray(users) && users.length > 0 ? users : DEMO_USERS
+    const user = userList.find((u) => {
       const email = u.email.toLowerCase()
       const prefix = email.split('@')[0]
       return (
@@ -46,7 +47,12 @@ export function LoginView({ onLoginSuccess }) {
     })
 
     if (!user) {
-      setError('Username atau email tidak terdaftar pada akun demo.')
+      setError('Username atau email tidak terdaftar (gunakan akun Admin atau Verifikator).')
+      return
+    }
+
+    if (user.status && user.status !== 'ACTIVE') {
+      setError('Akun ini berstatus nonaktif. Hubungi Admin untuk mengaktifkan kembali.')
       return
     }
 
@@ -238,7 +244,7 @@ export function LoginView({ onLoginSuccess }) {
                       setUsername(e.target.value)
                       if (error) setError('')
                     }}
-                    placeholder="Masukkan username atau email (misal: admin)..."
+                    placeholder="Masukkan username atau email (admin / verifikator)..."
                     className="login-input"
                     required
                     autoComplete="username"

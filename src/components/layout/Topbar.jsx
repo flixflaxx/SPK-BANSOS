@@ -1,5 +1,5 @@
 import { Menu, Search, Bell, LogOut } from 'lucide-react'
-import { ALL_NAV_ITEMS } from '../../app/navigation.js'
+import { ALL_NAV_ITEMS, canUserAccessView } from '../../app/navigation.js'
 
 export function Topbar({
   activeView = 'dashboard',
@@ -14,6 +14,7 @@ export function Topbar({
   const userRole = currentUser?.role?.replace('_', ' ') || 'USER'
   const currentNav = ALL_NAV_ITEMS.find((item) => item.id === activeView)
   const activeViewLabel = currentNav?.label || 'Dashboard'
+  const canSearch = !currentUser || canUserAccessView(currentUser, 'search')
 
   return (
     <header className="fintech-topbar app-topbar">
@@ -61,18 +62,20 @@ export function Topbar({
 
       {/* Sisi Kanan: Search, Notifikasi, Profil, Logout */}
       <div className="fintech-topbar-right topbar-actions-group">
-        {/* Tombol Pencarian Data */}
-        <button
-          type="button"
-          onClick={onSearchClick}
-          title="Pencarian terpadu data warga, calon, dan audit"
-          aria-label="Pencarian data"
-          className="fintech-search-btn"
-        >
-          <Search size={15} style={{ color: 'var(--fintech-primary)', flexShrink: 0 }} aria-hidden="true" />
-          <span className="topbar-search-text">Cari data...</span>
-          <span className="fintech-kbd">⌘K</span>
-        </button>
+        {/* Tombol Pencarian Data (Khusus Admin) */}
+        {canSearch && (
+          <button
+            type="button"
+            onClick={onSearchClick}
+            title="Pencarian terpadu data warga, calon, dan audit"
+            aria-label="Pencarian data"
+            className="fintech-search-btn"
+          >
+            <Search size={15} style={{ color: 'var(--fintech-primary)', flexShrink: 0 }} aria-hidden="true" />
+            <span className="topbar-search-text">Cari data...</span>
+            <span className="fintech-kbd">⌘K</span>
+          </button>
+        )}
 
         {/* Tombol Notifikasi */}
         <button

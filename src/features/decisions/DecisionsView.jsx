@@ -27,7 +27,9 @@ export function DecisionsView({
   const [errorMsg, setErrorMsg] = useState('')
   const containerRef = useRef(null)
 
-  const hasPermission = currentUser?.permissions?.includes(DECISION_PERMISSION) || currentUser?.permissions?.includes('all')
+  const hasPermission =
+    currentUser?.role === 'VERIFIER' &&
+    Boolean(currentUser?.permissions?.includes(DECISION_PERMISSION))
 
   useEffect(() => {
     const anime = typeof window !== 'undefined' ? window.anime : null

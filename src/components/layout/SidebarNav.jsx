@@ -5,11 +5,16 @@ import {
   PanelLeftOpen,
   X,
 } from 'lucide-react'
-import { NAVIGATION_GROUPS } from '../../app/navigation.js'
+import {
+  getDefaultViewForUser,
+  getNavigationGroupsForUser,
+  NAVIGATION_GROUPS,
+} from '../../app/navigation.js'
 
 export function SidebarNav({
   activeView,
   onViewChange,
+  currentUser = null,
   isOpen,
   onClose,
   isCollapsed = false,
@@ -18,11 +23,17 @@ export function SidebarNav({
   // Di mode mobile drawer (isOpen = true), sidebar WAJIB tampil expanded agar semua label & submenu terbaca jelas
   const effectiveCollapsed = isCollapsed && !isOpen
 
+  // Filter ketat menu berdasarkan peran (Admin vs Verifikator)
+  const visibleGroups = currentUser
+    ? getNavigationGroupsForUser(currentUser)
+    : NAVIGATION_GROUPS
+  const defaultHomeView = getDefaultViewForUser(currentUser)
+
   // Manual accordion toggle state for expanded mode: groupId -> boolean
   const [manualToggles, setManualToggles] = useState({})
 
   // Find parent group of currently active view
-  const activeParent = NAVIGATION_GROUPS.find((group) =>
+  const activeParent = visibleGroups.find((group) =>
     group.items.some((item) => item.id === activeView)
   )
 
@@ -147,8 +158,8 @@ export function SidebarNav({
         <div className="fintech-sidebar-header">
           <div
             className="fintech-brand-logo"
-            onClick={() => handleItemClick('dashboard')}
-            title="Ke Dashboard Utama"
+            onClick={() => handleItemClick(defaultHomeView)}
+            title="Ke Halaman Utama"
           >
             SPK
           </div>
@@ -190,7 +201,7 @@ export function SidebarNav({
 
         {/* Sidebar Navigation Items */}
         <nav className="fintech-sidebar-nav">
-          {NAVIGATION_GROUPS.map((group) => {
+          {visibleGroups.map((group) => {
             const GroupIcon = group.icon
             const isGroupActive = group.items.some((item) => item.id === activeView)
             const isOpenAccordion = isGroupOpen(group.id)

@@ -46,7 +46,7 @@ export function UsersView({
   const [formData, setFormData] = useState({
     displayName: '',
     email: '',
-    role: 'OPERATOR',
+    role: 'VERIFIER',
     status: 'ACTIVE',
   })
 
@@ -55,7 +55,7 @@ export function UsersView({
     id: '',
     displayName: '',
     email: '',
-    role: 'OPERATOR',
+    role: 'VERIFIER',
     status: 'ACTIVE',
   })
 
@@ -108,7 +108,7 @@ export function UsersView({
     setFormData({
       displayName: '',
       email: '',
-      role: 'OPERATOR',
+      role: 'VERIFIER',
       status: 'ACTIVE',
     })
     setFormError('')
@@ -606,7 +606,7 @@ export function UsersView({
               {distinctRoles} <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--color-text-muted)' }}>Role</span>
             </div>
             <div style={{ fontSize: '11.5px', color: 'var(--color-text-subtle)', marginTop: '2px' }}>
-              Admin, Operator, Verifikator, Penyetuju, Auditor
+              Admin &amp; Verifikator
             </div>
           </div>
           <div

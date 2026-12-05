@@ -2,7 +2,16 @@ import { useState, useEffect } from 'react'
 import { AppShell } from './components/layout/AppShell.jsx'
 import { Toast } from './components/common/Toast.jsx'
 import { DEFAULT_CRITERIA, DEFAULT_SUBCRITERIA_RULES, buildRunFromCriteria } from './features/criteria/criteriaConstants.js'
-import { ALL_NAV_ITEMS } from './app/navigation.js'
+import {
+  ALL_NAV_ITEMS,
+  canUserAccessView,
+  getDefaultViewForUser,
+} from './app/navigation.js'
+import {
+  ALLOWED_ROLES,
+  isUserAdmin,
+  isUserVerifier,
+} from './features/users/userRoleConstants.js'
 
 // Features
 import { LoginView } from './features/auth/LoginView.jsx'
@@ -47,33 +56,53 @@ export function App() {
   const [currentUser, setCurrentUser] = useState(() => {
     try {
       const saved = sessionStorage.getItem('spk_auth_user_v1')
-      return saved ? JSON.parse(saved) : null
+      if (!saved) return null
+      const parsed = JSON.parse(saved)
+      if (!parsed || !ALLOWED_ROLES.includes(parsed.role)) return null
+      return parsed
     } catch {
       return null
     }
   })
   const [isLoggedIn, setIsLoggedIn] = useState(() => {
     try {
-      return sessionStorage.getItem('spk_is_logged_in_v1') === 'true'
+      const flag = sessionStorage.getItem('spk_is_logged_in_v1') === 'true'
+      const saved = sessionStorage.getItem('spk_auth_user_v1')
+      if (!flag || !saved) return false
+      const parsed = JSON.parse(saved)
+      return Boolean(parsed && ALLOWED_ROLES.includes(parsed.role))
     } catch {
       return false
     }
   })
 
-  // Navigation state - disinkronkan dengan URL Hash untuk mendukung tombol Back/Forward browser
+  // Navigation state - disinkronkan dengan URL Hash & dikunci sesuai peran (Admin vs Verifikator)
   const [activeView, setActiveView] = useState(() => {
+    const defaultView = getDefaultViewForUser(currentUser)
     if (typeof window !== 'undefined') {
       const hash = window.location.hash.replace(/^#\/?/, '').trim()
       if (hash && ALL_NAV_ITEMS.some((item) => item.id === hash)) {
-        return hash
+        if (!currentUser || canUserAccessView(currentUser, hash)) {
+          return hash
+        }
       }
     }
-    return 'dashboard'
+    return defaultView
   })
 
-  // Fungsi navigasi yang mencatat riwayat history ke browser
-  function handleNavigate(viewId) {
+  // Fungsi navigasi yang mencatat riwayat history ke browser dan memvalidasi izin peran
+  function handleNavigate(viewId, userOverride = null) {
     if (!viewId) return
+    const activeActor = userOverride || currentUser
+    if (activeActor && !canUserAccessView(activeActor, viewId)) {
+      const fallbackView = getDefaultViewForUser(activeActor)
+      setActiveView(fallbackView)
+      if (typeof window !== 'undefined') {
+        window.history.replaceState({ view: fallbackView }, '', `#/${fallbackView}`)
+      }
+      showToast('Akses ditolak: fitur tersebut tidak tersedia untuk peran Anda.', 'error')
+      return
+    }
     setActiveView(viewId)
     if (typeof window !== 'undefined') {
       const currentHash = window.location.hash.replace(/^#\/?/, '').trim()
@@ -89,10 +118,16 @@ export function App() {
 
     function handleLocationChange() {
       const hash = window.location.hash.replace(/^#\/?/, '').trim()
+      const defaultView = getDefaultViewForUser(currentUser)
       if (hash && ALL_NAV_ITEMS.some((item) => item.id === hash)) {
-        setActiveView(hash)
+        if (!currentUser || canUserAccessView(currentUser, hash)) {
+          setActiveView(hash)
+        } else {
+          setActiveView(defaultView)
+          window.history.replaceState({ view: defaultView }, '', `#/${defaultView}`)
+        }
       } else if (!hash) {
-        setActiveView('dashboard')
+        setActiveView(defaultView)
       }
     }
 
@@ -100,12 +135,17 @@ export function App() {
     window.addEventListener('hashchange', handleLocationChange)
 
     // Inisialisasi hash di URL saat pertama kali load jika sudah login
-    if (isLoggedIn) {
+    if (isLoggedIn && currentUser) {
+      const defaultView = getDefaultViewForUser(currentUser)
       const currentHash = window.location.hash.replace(/^#\/?/, '').trim()
       if (!currentHash) {
-        window.history.replaceState({ view: activeView }, '', `#/${activeView}`)
-      } else if (ALL_NAV_ITEMS.some((item) => item.id === currentHash)) {
+        const safeView = canUserAccessView(currentUser, activeView) ? activeView : defaultView
+        window.history.replaceState({ view: safeView }, '', `#/${safeView}`)
+      } else if (ALL_NAV_ITEMS.some((item) => item.id === currentHash) && canUserAccessView(currentUser, currentHash)) {
         setActiveView(currentHash)
+      } else {
+        setActiveView(defaultView)
+        window.history.replaceState({ view: defaultView }, '', `#/${defaultView}`)
       }
     }
 
@@ -113,7 +153,7 @@ export function App() {
       window.removeEventListener('popstate', handleLocationChange)
       window.removeEventListener('hashchange', handleLocationChange)
     }
-  }, [isLoggedIn, activeView])
+  }, [isLoggedIn, activeView, currentUser])
 
   // Domain Data States
   const [activePeriod, setActivePeriod] = useState(DEMO_PERIODS[0])
@@ -174,11 +214,18 @@ export function App() {
   const [auditLogs, setAuditLogs] = useState(DEMO_AUDIT_LOGS)
   const [backupJobs, setBackupJobs] = useState(DEMO_BACKUP_JOBS)
 
-  // User Management State - Disimpan ke localStorage
+  // User Management State - Hanya Admin & Verifikator (Disimpan ke localStorage v2)
   const [users, setUsers] = useState(() => {
     try {
-      const saved = localStorage.getItem('spk_users_list_v1')
-      return saved ? JSON.parse(saved) : DEMO_USERS
+      const saved = localStorage.getItem('spk_users_list_v2')
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        const filtered = Array.isArray(parsed)
+          ? parsed.filter((u) => ALLOWED_ROLES.includes(u.role))
+          : []
+        if (filtered.length > 0) return filtered
+      }
+      return DEMO_USERS
     } catch {
       return DEMO_USERS
     }
@@ -186,7 +233,7 @@ export function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('spk_users_list_v1', JSON.stringify(users))
+      localStorage.setItem('spk_users_list_v2', JSON.stringify(users))
     } catch {
       // Ignore in private browsing
     }
@@ -351,6 +398,10 @@ export function App() {
   }
 
   function handleUpdateVerification({ candidateId, status, notes, verifierId, verifiedAt }) {
+    if (!isUserVerifier(currentUser)) {
+      showToast('Akses ditolak: hanya Verifikator yang berhak memverifikasi data.', 'error')
+      return
+    }
     setCandidates((prev) =>
       prev.map((c) =>
         c.id === candidateId
@@ -410,6 +461,10 @@ export function App() {
   }
 
   function handleRecordDecision(newDecision) {
+    if (!isUserVerifier(currentUser)) {
+      showToast('Akses ditolak: hanya Verifikator yang berhak memvalidasi & mengesahkan penerima.', 'error')
+      return
+    }
     setDecisions((prev) => [...prev, newDecision])
     handleRecordAudit({
       action: `DECISION_${newDecision.outcome}`,
@@ -522,10 +577,12 @@ export function App() {
   if (!isLoggedIn) {
     return (
       <LoginView
+        users={users}
         onLoginSuccess={(user) => {
+          const initialView = getDefaultViewForUser(user)
           setCurrentUser(user)
           setIsLoggedIn(true)
-          handleNavigate(activeView || 'dashboard')
+          handleNavigate(initialView, user)
           try {
             sessionStorage.setItem('spk_is_logged_in_v1', 'true')
             sessionStorage.setItem('spk_auth_user_v1', JSON.stringify(user))
@@ -538,12 +595,16 @@ export function App() {
     )
   }
 
+  const effectiveUser = currentUser || DEMO_USERS[0]
+  const isViewAllowed = canUserAccessView(effectiveUser, activeView)
+  const effectiveView = isViewAllowed ? activeView : getDefaultViewForUser(effectiveUser)
+
   return (
     <AppShell
-      activeView={activeView}
+      activeView={effectiveView}
       onViewChange={handleNavigate}
       activePeriod={activePeriod}
-      currentUser={currentUser || DEMO_USERS[0]}
+      currentUser={effectiveUser}
       onLogoutClick={() => {
         setIsLoggedIn(false)
         setCurrentUser(null)
@@ -560,8 +621,8 @@ export function App() {
         showToast('Anda telah keluar dari aplikasi.', 'info')
       }}
     >
-      {/* 23 Features Routing Switch */}
-      {activeView === 'dashboard' && (
+      {/* Pemisahan Fitur Ketat Berdasarkan Peran (Admin vs Verifikator) */}
+      {effectiveView === 'dashboard' && isUserAdmin(effectiveUser) && (
         <DashboardView
           activePeriod={activePeriod}
           residents={residents}
@@ -572,7 +633,7 @@ export function App() {
         />
       )}
 
-      {activeView === 'residents' && (
+      {effectiveView === 'residents' && isUserAdmin(effectiveUser) && (
         <ResidentsView
           residents={residents}
           onAddResident={handleAddResident}
@@ -580,14 +641,14 @@ export function App() {
         />
       )}
 
-      {activeView === 'desil' && (
+      {effectiveView === 'desil' && isUserAdmin(effectiveUser) && (
         <DesilView
           residents={residents}
           onUpdateResidentDesil={handleUpdateResidentDesil}
         />
       )}
 
-      {activeView === 'candidates' && (
+      {effectiveView === 'candidates' && isUserAdmin(effectiveUser) && (
         <CandidatesView
           candidates={candidates}
           residents={residents}
@@ -596,16 +657,16 @@ export function App() {
         />
       )}
 
-      {activeView === 'verification' && (
+      {effectiveView === 'verification' && isUserVerifier(effectiveUser) && (
         <VerificationView
           candidates={candidates}
           residents={residents}
-          currentUser={currentUser}
+          currentUser={effectiveUser}
           onUpdateVerification={handleUpdateVerification}
         />
       )}
 
-      {activeView === 'criteria' && (
+      {effectiveView === 'criteria' && isUserAdmin(effectiveUser) && (
         <CriteriaView
           criteria={criteria}
           subcriteriaRules={subcriteriaRules}
@@ -615,7 +676,7 @@ export function App() {
         />
       )}
 
-      {activeView === 'subcriteria' && (
+      {effectiveView === 'subcriteria' && isUserAdmin(effectiveUser) && (
         <SubcriteriaView
           criteria={criteria}
           subcriteriaRules={subcriteriaRules}
@@ -625,7 +686,7 @@ export function App() {
         />
       )}
 
-      {activeView === 'periods' && (
+      {effectiveView === 'periods' && isUserAdmin(effectiveUser) && (
         <PeriodsView
           periods={periods}
           activePeriod={activePeriod}
@@ -636,7 +697,7 @@ export function App() {
         />
       )}
 
-      {activeView === 'assessments' && (
+      {effectiveView === 'assessments' && isUserAdmin(effectiveUser) && (
         <AssessmentsView
           candidates={candidates}
           residents={residents}
@@ -647,20 +708,20 @@ export function App() {
         />
       )}
 
-      {activeView === 'saw-calc' && (
+      {effectiveView === 'saw-calc' && isUserAdmin(effectiveUser) && (
         <SawCalculationView
           activePeriod={activePeriod}
           candidates={candidates}
           residents={residents}
           assessments={assessments}
           calculationRun={calculationRun}
-          currentUser={currentUser}
+          currentUser={effectiveUser}
           onRunCalculated={handleRunCalculated}
           criteria={criteria}
         />
       )}
 
-      {activeView === 'saw-matrix' && (
+      {effectiveView === 'saw-matrix' && isUserAdmin(effectiveUser) && (
         <SawMatrixView
           calculationRun={calculationRun}
           residents={residents}
@@ -669,7 +730,7 @@ export function App() {
         />
       )}
 
-      {activeView === 'saw-preference' && (
+      {effectiveView === 'saw-preference' && isUserAdmin(effectiveUser) && (
         <SawPreferenceView
           calculationRun={calculationRun}
           residents={residents}
@@ -678,7 +739,7 @@ export function App() {
         />
       )}
 
-      {activeView === 'saw-ranking' && (
+      {effectiveView === 'saw-ranking' && isUserAdmin(effectiveUser) && (
         <SawRankingView
           calculationRun={calculationRun}
           activePeriod={activePeriod}
@@ -689,7 +750,7 @@ export function App() {
         />
       )}
 
-      {activeView === 'recommendations' && (
+      {effectiveView === 'recommendations' && isUserAdmin(effectiveUser) && (
         <RecommendationsView
           calculationRun={calculationRun}
           activePeriod={activePeriod}
@@ -699,19 +760,19 @@ export function App() {
         />
       )}
 
-      {activeView === 'decisions' && (
+      {effectiveView === 'decisions' && isUserVerifier(effectiveUser) && (
         <DecisionsView
           calculationRun={calculationRun}
           activePeriod={activePeriod}
           residents={residents}
           candidates={candidates}
           decisions={decisions}
-          currentUser={currentUser}
+          currentUser={effectiveUser}
           onRecordDecision={handleRecordDecision}
         />
       )}
 
-      {activeView === 'quota' && (
+      {effectiveView === 'quota' && isUserAdmin(effectiveUser) && (
         <QuotaView
           key={activePeriod?.id}
           activePeriod={activePeriod}
@@ -721,7 +782,7 @@ export function App() {
         />
       )}
 
-      {activeView === 'history' && (
+      {effectiveView === 'history' && isUserAdmin(effectiveUser) && (
         <HistoryView
           calculationRun={calculationRun}
           activePeriod={activePeriod}
@@ -729,7 +790,7 @@ export function App() {
         />
       )}
 
-      {activeView === 'reports' && (
+      {effectiveView === 'reports' && isUserAdmin(effectiveUser) && (
         <ReportsView
           calculationRun={calculationRun}
           activePeriod={activePeriod}
@@ -739,7 +800,7 @@ export function App() {
         />
       )}
 
-      {activeView === 'exports' && (
+      {effectiveView === 'exports' && isUserAdmin(effectiveUser) && (
         <ExportsView
           calculationRun={calculationRun}
           activePeriod={activePeriod}
@@ -749,19 +810,19 @@ export function App() {
         />
       )}
 
-      {activeView === 'users' && (
+      {effectiveView === 'users' && isUserAdmin(effectiveUser) && (
         <UsersView
           users={users}
-          currentUser={currentUser}
+          currentUser={effectiveUser}
           onAddUser={handleAddUser}
           onUpdateUser={handleUpdateUser}
           onDeleteUser={handleDeleteUser}
         />
       )}
 
-      {activeView === 'audit' && <AuditView auditLogs={auditLogs} />}
+      {effectiveView === 'audit' && isUserAdmin(effectiveUser) && <AuditView auditLogs={auditLogs} />}
 
-      {activeView === 'search' && (
+      {effectiveView === 'search' && isUserAdmin(effectiveUser) && (
         <SearchView
           residents={residents}
           candidates={candidates}
@@ -770,7 +831,7 @@ export function App() {
         />
       )}
 
-      {activeView === 'backup' && (
+      {effectiveView === 'backup' && isUserAdmin(effectiveUser) && (
         <BackupView
           backupJobs={backupJobs}
           onTriggerBackup={handleTriggerBackup}

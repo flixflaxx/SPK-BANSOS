@@ -13,18 +13,18 @@ describe('User Management and Administrative RBAC', () => {
     status: 'ACTIVE',
   }
 
-  const operatorUser = {
-    id: 'u-op-test',
-    displayName: 'Siti Operator',
-    email: 'siti@bulakamah.desa.id',
-    role: 'OPERATOR',
+  const verifierUser = DEMO_USERS.find((u) => u.role === 'VERIFIER') || {
+    id: 'u-ver-test',
+    displayName: 'Hendra Wijaya (Verifikator)',
+    email: 'verifikator@bulakamah.desa.id',
+    role: 'VERIFIER',
     status: 'ACTIVE',
   }
 
   it('verifies isUserAdmin correctly identifies administrative privileges', () => {
     expect(isUserAdmin(adminUser)).toBe(true)
     expect(isUserAdmin({ role: 'ADMIN' })).toBe(true)
-    expect(isUserAdmin(operatorUser)).toBe(false)
+    expect(isUserAdmin(verifierUser)).toBe(false)
     expect(isUserAdmin(null)).toBe(false)
     expect(isUserAdmin(undefined)).toBe(false)
   })
@@ -55,7 +55,7 @@ describe('User Management and Administrative RBAC', () => {
     const html = renderToString(
       <UsersView
         users={DEMO_USERS}
-        currentUser={operatorUser}
+        currentUser={verifierUser}
       />
     )
 
@@ -68,13 +68,13 @@ describe('User Management and Administrative RBAC', () => {
     expect(html).not.toContain('Hapus Akun')
   })
 
-  it('displays role metadata correctly for all assigned user roles', () => {
+  it('displays role metadata correctly for Admin and Verifikator roles only', () => {
     const metaAdmin = getRoleMeta('SUPER_ADMIN')
     expect(metaAdmin.label).toBe('Super Admin')
     expect(metaAdmin.canManageUsers).toBe(true)
 
-    const metaOperator = getRoleMeta('OPERATOR')
-    expect(metaOperator.label).toBe('Operator Data')
-    expect(metaOperator.canManageUsers).toBe(false)
+    const metaVerifier = getRoleMeta('VERIFIER')
+    expect(metaVerifier.label).toBe('Verifikator')
+    expect(metaVerifier.canManageUsers).toBe(false)
   })
 })

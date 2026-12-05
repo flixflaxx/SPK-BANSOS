@@ -37,6 +37,7 @@ export function AppShell({
         <SidebarNav
           activeView={activeView}
           onViewChange={onViewChange}
+          currentUser={currentUser}
           isOpen={mobileMenuOpen}
           onClose={() => setMobileMenuOpen(false)}
           isCollapsed={isCollapsed}
